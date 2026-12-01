@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Багуудын Харилцан Үнэлгээний Самбар (Peer Assessment)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at center, #1b1035 0%, #080417 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .title-font {
+            font-family: 'Fredoka', cursive;
+        }
+
+        /* Glassmorphism Styling */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.6);
+        }
+
+        /* Score Pill Buttons */
+        .score-pill {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .score-pill.active {
+            transform: scale(1.08);
+            box-shadow: 0 0 12px currentColor;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(168, 85, 247, 0.5);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center">
+
+    <!-- Header Section -->
+    <header class="w-full max-w-7xl glass-card p-6 rounded-3xl mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 via-purple-600 to-pink-500 flex items-center justify-center font-bold text-3xl shadow-lg">
+                👥
+            </div>
+            <div>
+                <h1 class="title-font text-2xl md:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-300 via-pink-400 to-purple-400">
+                    Багуудын Харилцан Үнэлгээний Самбар
+                </h1>
+                <p class="text-xs md:text-sm text-purple-200 opacity-80">
+                    Нэг багийг бусад 3 баг нь 3 шалгуураар (1-9 оноо) үнэлэх систем (Нийт 27 оноо)
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="window.print()" class="bg-purple-600/40 hover:bg-purple-600/60 border border-purple-400/40 px-4 py-2 rounded-xl transition text-sm font-bold flex items-center gap-2">
+                <span>🖨️</span> Хэвлэх
+            </button>
+            <button onclick="resetAllData()" class="bg-rose-600/30 hover:bg-rose-600/50 border border-rose-400/40 px-4 py-2 rounded-xl transition text-sm font-bold flex items-center gap-2">
+                <span>🔄</span> Шинэчлэх
+            </button>
+        </div>
+    </header>
+
+    <!-- Leaderboard Top 4 Banner -->
+    <section class="w-full max-w-7xl mb-8">
+        <h2 class="title-font text-xl font-bold text-amber-300 mb-4 flex items-center gap-2">
+            <span>🏆</span> Нэгдсэн Эрэмбэ ба Эцсийн Оноо (Дээд тал нь 27 оноо)
+        </h2>
+        <div id="leaderboard-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Rendered Dynamically -->
+        </div>
+    </section>
+
+    <!-- Evaluation Criteria Info Bar -->
+    <div class="w-full max-w-7xl grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-l-amber-400 flex items-center gap-3">
+            <span class="text-3xl">🔢</span>
+            <div>
+                <h4 class="title-font font-bold text-amber-300 text-sm">1. Тоон нотолгоо ашигласан</h4>
+                <p class="text-xs text-gray-300">Баг бүрээс 1-3 оноо</p>
+            </div>
+        </div>
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-l-cyan-400 flex items-center gap-3">
+            <span class="text-3xl">🏛️</span>
+            <div>
+                <h4 class="title-font font-bold text-cyan-300 text-sm">2. Төслөө суврагтай холбосон</h4>
+                <p class="text-xs text-gray-300">Баг бүрээс 1-3 оноо</p>
+            </div>
+        </div>
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-l-purple-400 flex items-center gap-3">
+            <span class="text-3xl">💡</span>
+            <div>
+                <h4 class="title-font font-bold text-purple-300 text-sm">3. Олон талын санааг тооцсон</h4>
+                <p class="text-xs text-gray-300">Баг бүрээс 1-3 оноо</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teams Cards Container -->
+    <main class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div id="teams-container" class="contents"></div>
+    </main>
+
+    <footer class="mt-12 text-center text-xs text-purple-300/50 pb-6">
+        Хүн амын суврага ба түүний хэрэглээ — Сургалтын Багуудын Харилцан Үнэлгээний Систем
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const roles = [
+            { id: 'leader', name: 'Ахлагч', icon: '👑' },
+            { id: 'accountant', name: 'Нягтлан', icon: '🧮' },
+            { id: 'family', name: 'Хүүхэд ба гэр бүлийн төлөөлөгч', icon: '👨‍👩‍👧‍👦' },
+            { id: 'employer', name: 'Ажил олгогч', icon: '💼' },
+            { id: 'elder', name: 'Өндөр настны төлөөлөгч', icon: '👴' },
+            { id: 'citizen', name: 'Энгийн иргэн', icon: '👤' }
+        ];
+
+        const teamStyles = [
+            { id: 1, name: '1-р баг', color: 'amber', border: 'border-amber-500/40', badge: 'from-amber-500 to-orange-600', text: 'text-amber-300' },
+            { id: 2, name: '2-р баг', color: 'cyan', border: 'border-cyan-500/40', badge: 'from-cyan-500 to-blue-600', text: 'text-cyan-300' },
+            { id: 3, name: '3-р баг', color: 'emerald', border: 'border-emerald-500/40', badge: 'from-emerald-500 to-teal-600', text: 'text-emerald-300' },
+            { id: 4, name: '4-р баг', color: 'purple', border: 'border-purple-500/40', badge: 'from-purple-500 to-pink-600', text: 'text-purple-300' }
+        ];
+
+        let appData = JSON.parse(localStorage.getItem('peer_assessment_v3')) || {};
+
+        function initData() {
+            teamStyles.forEach(targetTeam => {
+                const targetKey = `team_${targetTeam.id}`;
+                if (!appData[targetKey]) {
+                    appData[targetKey] = {
+                        id: targetTeam.id,
+                        name: targetTeam.name,
+                        members: roles.map(r => ({ roleId: r.id, roleName: r.name, studentName: '' })),
+                        evaluations: {}, // Evaluations given by other 3 teams
+                        notes: ''
+                    };
+                }
+
+                // Initialize evaluation slots from other 3 teams
+                teamStyles.forEach(evaluatorTeam => {
+                    if (evaluatorTeam.id !== targetTeam.id) {
+                        const evalKey = `eval_by_team_${evaluatorTeam.id}`;
+                        if (!appData[targetKey].evaluations[evalKey]) {
+                            appData[targetKey].evaluations[evalKey] = { c1: 0, c2: 0, c3: 0 };
+                        }
+                    }
+                });
+            });
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem('peer_assessment_v3', JSON.stringify(appData));
+        }
+
+        // Calculate score given by a specific evaluator team (Max 9)
+        function getScoreFromEvaluator(targetTeamKey, evaluatorTeamId) {
+            const evalObj = appData[targetTeamKey].evaluations[`eval_by_team_${evaluatorTeamId}`] || { c1: 0, c2: 0, c3: 0 };
+            return (parseInt(evalObj.c1) || 0) + (parseInt(evalObj.c2) || 0) + (parseInt(evalObj.c3) || 0);
+        }
+
+        // Calculate total score from all 3 evaluator teams (Max 27)
+        function getTeamTotalScore(targetTeamKey) {
+            const team = appData[targetTeamKey];
+            let total = 0;
+            teamStyles.forEach(evaluator => {
+                if (evaluator.id !== team.id) {
+                    total += getScoreFromEvaluator(targetTeamKey, evaluator.id);
+                }
+            });
+            return total;
+        }
+
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboard-container');
+            container.innerHTML = '';
+
+            const sortedTeams = teamStyles.map(s => appData[`team_${s.id}`])
+                .sort((a, b) => getTeamTotalScore(`team_${b.id}`) - getTeamTotalScore(`team_${a.id}`));
+
+            const ranks = ['🥇 1-р байр', '🥈 2-р байр', '🥉 3-р байр', '🎖️ 4-р байр'];
+
+            sortedTeams.forEach((team, idx) => {
+                const style = teamStyles.find(s => s.id === team.id);
+                const total = getTeamTotalScore(`team_${team.id}`);
+
+                const card = document.createElement('div');
+                card.className = `glass-card p-4 rounded-2xl border ${style.border} flex items-center justify-between`;
+                card.innerHTML = `
+                    <div>
+                        <span class="text-xs font-bold text-gray-400 block">${ranks[idx]}</span>
+                        <h3 class="title-font font-extrabold text-lg ${style.text}">${team.name}</h3>
+                    </div>
+                    <div class="text-right">
+                        <span class="title-font text-2xl font-black text-amber-300">${total}</span>
+                        <span class="text-xs text-gray-400">/ 27</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderTeams() {
+            const container = document.getElementById('teams-container');
+            container.innerHTML = '';
+
+            teamStyles.forEach(targetStyle => {
+                const targetKey = `team_${targetStyle.id}`;
+                const team = appData[targetKey];
+                const totalScore = getTeamTotalScore(targetKey);
+
+                const teamCard = document.createElement('div');
+                teamCard.className = `glass-card rounded-3xl p-6 border ${targetStyle.border} flex flex-col justify-between`;
+
+                // Render 6 Members
+                let membersHTML = '';
+                roles.forEach((r, idx) => {
+                    const member = team.members[idx];
+                    membersHTML += `
+                        <div class="flex items-center gap-3 bg-slate-900/60 border border-slate-700/50 rounded-xl p-2">
+                            <span class="text-lg w-7 text-center">${r.icon}</span>
+                            <div class="flex-1">
+                                <span class="block text-[11px] font-bold ${targetStyle.text}">${r.name}</span>
+                                <input 
+                                    type="text" 
+                                    placeholder="Сурагчийн нэр..." 
+                                    value="${member.studentName || ''}"
+                                    onchange="updateStudentName('${targetKey}', ${idx}, this.value)"
+                                    class="w-full bg-slate-800/80 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white placeholder-gray-500 font-semibold mt-0.5"
+                                />
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // Render Evaluations given by other 3 teams
+                let peerEvaluationsHTML = '';
+                teamStyles.forEach(evaluatorStyle => {
+                    if (evaluatorStyle.id !== targetStyle.id) {
+                        const evalKey = `eval_by_team_${evaluatorStyle.id}`;
+                        const evalData = team.evaluations[evalKey] || { c1: 0, c2: 0, c3: 0 };
+                        const subTotal = (evalData.c1 || 0) + (evalData.c2 || 0) + (evalData.c3 || 0);
+
+                        peerEvaluationsHTML += `
+                            <div class="bg-slate-900/80 border border-purple-500/30 rounded-2xl p-3 space-y-3">
+                                <div class="flex items-center justify-between border-b border-slate-700/50 pb-1.5">
+                                    <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                                        <span>✍️</span> ${evaluatorStyle.name}-аас өгөх үнэлгээ
+                                    </span>
+                                    <span class="title-font text-xs font-bold ${evaluatorStyle.text}">
+                                        Дэд нийлбэр: <span class="text-amber-300 text-sm font-black">${subTotal}</span> / 9
+                                    </span>
+                                </div>
+
+                                <!-- Criterion 1 -->
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-gray-300 text-[11px]">1. Тоон нотолгоо (1-3)</span>
+                                    <div class="flex gap-1">
+                                        ${[1, 2, 3].map(v => `
+                                            <button 
+                                                onclick="updatePeerCriterion('${targetKey}', '${evalKey}', 'c1', ${v})" 
+                                                class="score-pill px-2.5 py-0.5 rounded-lg text-xs font-bold border ${evalData.c1 == v ? 'bg-amber-500 border-amber-400 text-black active' : 'bg-slate-800 border-slate-700 text-gray-300 hover:bg-slate-700'}">
+                                                ${v}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <!-- Criterion 2 -->
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-gray-300 text-[11px]">2. Суврагатай холбосон (1-3)</span>
+                                    <div class="flex gap-1">
+                                        ${[1, 2, 3].map(v => `
+                                            <button 
+                                                onclick="updatePeerCriterion('${targetKey}', '${evalKey}', 'c2', ${v})" 
+                                                class="score-pill px-2.5 py-0.5 rounded-lg text-xs font-bold border ${evalData.c2 == v ? 'bg-cyan-500 border-cyan-400 text-black active' : 'bg-slate-800 border-slate-700 text-gray-300 hover:bg-slate-700'}">
+                                                ${v}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <!-- Criterion 3 -->
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-gray-300 text-[11px]">3. Олон талын санаа (1-3)</span>
+                                    <div class="flex gap-1">
+                                        ${[1, 2, 3].map(v => `
+                                            <button 
+                                                onclick="updatePeerCriterion('${targetKey}', '${evalKey}', 'c3', ${v})" 
+                                                class="score-pill px-2.5 py-0.5 rounded-lg text-xs font-bold border ${evalData.c3 == v ? 'bg-purple-500 border-purple-400 text-white active' : 'bg-slate-800 border-slate-700 text-gray-300 hover:bg-slate-700'}">
+                                                ${v}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                teamCard.innerHTML = `
+                    <div>
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-700/50">
+                            <span class="bg-gradient-to-r ${targetStyle.badge} text-white title-font px-4 py-1.5 rounded-2xl text-lg font-bold shadow-md">
+                                ${team.name}
+                            </span>
+                            <div class="bg-slate-900/90 border border-amber-400/40 px-5 py-2 rounded-2xl text-right">
+                                <span class="text-[10px] text-gray-400 uppercase tracking-widest font-bold block">ЭЦСИЙН НИЙТ ОНОО</span>
+                                <span class="title-font text-3xl font-extrabold text-amber-300">${totalScore} <span class="text-sm text-gray-400">/ 27</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Peer Evaluation Blocks (3 Evaluator Teams) -->
+                        <div class="space-y-3 mb-6">
+                            <h4 class="title-font text-xs font-bold text-purple-200 uppercase tracking-wider">
+                                📑 Бусад 3 багийн өгсөн үнэлгээ (Нийт 27 хүртэлх оноо):
+                            </h4>
+                            ${peerEvaluationsHTML}
+                        </div>
+
+                        <!-- Team Members Roles -->
+                        <div class="space-y-2 mb-4">
+                            <h4 class="title-font text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">👥 Багийн гишүүдийн бүрэлдэхүүн (6 Дүр):</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${membersHTML}
+                            </div>
+                        </div>
+
+                        <!-- Teacher Notes -->
+                        <div>
+                            <textarea 
+                                placeholder="Багийн илтгэл ба хамгаалалтын тэмдэглэл..." 
+                                onchange="updateNotes('${targetKey}', this.value)"
+                                class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-xs text-gray-200 placeholder-gray-500 h-16 resize-none"
+                            >${team.notes || ''}</textarea>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(teamCard);
+            });
+
+            renderLeaderboard();
+        }
+
+        function updateStudentName(targetKey, memberIdx, value) {
+            appData[targetKey].members[memberIdx].studentName = value;
+            saveData();
+        }
+
+        function updatePeerCriterion(targetKey, evalKey, critKey, value) {
+            if (!appData[targetKey].evaluations[evalKey]) {
+                appData[targetKey].evaluations[evalKey] = { c1: 0, c2: 0, c3: 0 };
+            }
+
+            // Toggle score
+            const currentVal = appData[targetKey].evaluations[evalKey][critKey];
+            appData[targetKey].evaluations[evalKey][critKey] = currentVal === value ? 0 : value;
+
+            saveData();
+            renderTeams();
+        }
+
+        function updateNotes(targetKey, value) {
+            appData[targetKey].notes = value;
+            saveData();
+        }
+
+        function resetAllData() {
+            if (confirm("Бүх багуудын үнэлгээ болон сурагчдын нэрсийг шинэчлэх үү?")) {
+                localStorage.removeItem('peer_assessment_v3');
+                appData = {};
+                initData();
+                renderTeams();
+            }
+        }
+
+        // Initialize Application
+        initData();
+        renderTeams();
+    </script>
+</body>
+</html>
